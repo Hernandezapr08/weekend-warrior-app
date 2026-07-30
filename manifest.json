@@ -1,0 +1,16 @@
+{
+  "name": "Weekend Warrior",
+  "short_name": "Weekend Warrior",
+  "description": "Track jobs, customers, invoices, and expenses.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E7E1D1",
+  "theme_color": "#1E2A28",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

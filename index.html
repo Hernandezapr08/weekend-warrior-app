@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekend Warrior — Jobs, Customers, Invoices, Expenses</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E2A28">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Weekend Warrior">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1E2A28;
+    --ink-soft:#3E4B47;
+    --paper:#E7E1D1;
+    --paper-deep:#DAD3BE;
+    --card:#F8F5EA;
+    --card-line:#CFC6AC;
+    --rust:#B84B2A;
+    --rust-dark:#8A3A22;
+    --tape:#E0A438;
+    --tape-dark:#96690F;
+    --moss:#4F6B4F;
+    --moss-dark:#33452F;
+    --red:#A33327;
+    --shadow:0 2px 0 rgba(30,42,40,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 1px 1px, rgba(30,42,40,0.05) 1px, transparent 0) 0 0/16px 16px,
+      var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  h1,h2,h3{font-family:'Oswald',sans-serif; font-weight:600; letter-spacing:0.01em; margin:0;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+
+  /* ===== Header ===== */
+  header.brandbar{
+    background:var(--ink);
+    color:var(--paper);
+    padding:18px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:4px solid var(--rust);
+  }
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .brand .mark{
+    font-family:'Archivo Black', sans-serif;
+    font-size:16px;
+    letter-spacing:0.01em;
+    color:var(--tape);
+  }
+  .brand .tagline{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:#B9C4BF;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+  }
+  .brand-right{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:#B9C4BF;
+    text-align:right;
+  }
+
+  /* ===== Tabs ===== */
+  nav.tabs{
+    display:flex;
+    gap:4px;
+    padding:16px 24px 0 24px;
+    max-width:1100px;
+    margin:0 auto;
+    flex-wrap:wrap;
+  }
+  nav.tabs button{
+    font-family:'Oswald',sans-serif;
+    font-size:14px;
+    font-weight:500;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    background:var(--paper-deep);
+    color:var(--ink-soft);
+    border:1px solid var(--card-line);
+    border-bottom:none;
+    padding:10px 18px 12px 18px;
+    cursor:pointer;
+    border-radius:6px 6px 0 0;
+    position:relative;
+    top:1px;
+  }
+  nav.tabs button.active{
+    background:var(--card);
+    color:var(--ink);
+    border-color:var(--card-line);
+    box-shadow:0 -2px 0 var(--rust) inset;
+  }
+  nav.tabs button:hover:not(.active){ background:#E1DAC5; }
+
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    background:var(--card);
+    border:1px solid var(--card-line);
+    border-radius:0 6px 6px 6px;
+    padding:28px 28px 36px 28px;
+    min-height:400px;
+  }
+
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* ===== Dashboard ===== */
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(190px,1fr));
+    gap:14px;
+    margin-bottom:28px;
+  }
+  .stat-card{
+    background:var(--paper);
+    border:1px solid var(--card-line);
+    border-left:5px solid var(--rust);
+    border-radius:4px;
+    padding:14px 16px;
+  }
+  .stat-card.tape{ border-left-color:var(--tape); }
+  .stat-card.moss{ border-left-color:var(--moss); }
+  .stat-card.ink{ border-left-color:var(--ink-soft); }
+  .stat-card .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .stat-card .value{
+    font-family:'Oswald', sans-serif;
+    font-size:26px;
+    font-weight:600;
+  }
+
+  .section-heading{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:8px;
+    margin-bottom:16px;
+  }
+  .section-heading h2{ font-size:19px; text-transform:uppercase; letter-spacing:0.03em; }
+
+  .empty-state{
+    padding:40px 20px;
+    text-align:center;
+    color:var(--ink-soft);
+    border:1px dashed var(--card-line);
+    border-radius:6px;
+    font-size:14px;
+  }
+  .empty-state .big{ font-family:'Oswald',sans-serif; font-size:16px; color:var(--ink); margin-bottom:4px;}
+
+  /* ===== Buttons ===== */
+  button{ font-family:'IBM Plex Sans', sans-serif; cursor:pointer; }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:13px;
+    font-weight:600;
+    padding:9px 16px;
+    border-radius:5px;
+    border:1px solid var(--ink);
+    background:var(--card);
+    color:var(--ink);
+  }
+  .btn:hover{ background:var(--paper); }
+  .btn-primary{
+    background:var(--rust);
+    border-color:var(--rust-dark);
+    color:#FBF3EC;
+  }
+  .btn-primary:hover{ background:var(--rust-dark); }
+  .btn-ghost{
+    border-color:var(--card-line);
+    background:transparent;
+    color:var(--ink-soft);
+    padding:6px 12px;
+    font-size:12px;
+  }
+  .btn-danger{
+    border-color:var(--red);
+    color:var(--red);
+    background:transparent;
+    padding:6px 12px;
+    font-size:12px;
+  }
+  .btn-danger:hover{ background:#F7E7E4; }
+  .btn-sm{ padding:6px 12px; font-size:12px; }
+
+  /* ===== Table / list ===== */
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  thead th{
+    text-align:left;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--ink-soft);
+    border-bottom:1px solid var(--ink);
+    padding:8px 10px;
+  }
+  tbody td{
+    padding:11px 10px;
+    border-bottom:1px solid var(--card-line);
+    vertical-align:middle;
+  }
+  tbody tr:hover{ background:var(--paper); }
+  .row-actions{ display:flex; gap:6px; justify-content:flex-end; }
+
+  .badge{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    padding:3px 9px;
+    border-radius:20px;
+    border:1px solid transparent;
+    font-weight:600;
+  }
+  .badge-quoted{ background:#E5E0F0; color:#4A3F73; }
+  .badge-scheduled{ background:#FCEBD3; color:var(--tape-dark); }
+  .badge-progress{ background:#DCE7F2; color:#2D5170; }
+  .badge-completed{ background:#DEE9DC; color:var(--moss-dark); }
+  .badge-invoiced{ background:#EFE3D8; color:var(--rust-dark); }
+  .badge-paid{ background:#DEE9DC; color:var(--moss-dark); }
+  .badge-unpaid{ background:#F5DCD6; color:var(--red); }
+
+  /* ===== Forms / modal ===== */
+  .overlay{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(20,26,25,0.55);
+    align-items:flex-start;
+    justify-content:center;
+    padding:40px 16px;
+    overflow-y:auto;
+    z-index:50;
+  }
+  .overlay.active{ display:flex; }
+  .modal{
+    background:var(--card);
+    border:1px solid var(--ink);
+    border-radius:8px;
+    width:100%;
+    max-width:520px;
+    padding:24px;
+    box-shadow:0 8px 0 rgba(0,0,0,0.15);
+  }
+  .modal h3{ font-size:18px; text-transform:uppercase; margin-bottom:18px; border-bottom:2px solid var(--rust); padding-bottom:8px;}
+  .field{ margin-bottom:14px; }
+  .field label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .field input, .field select, .field textarea{
+    width:100%;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14px;
+    padding:9px 10px;
+    border:1px solid var(--card-line);
+    border-radius:5px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .field textarea{ resize:vertical; min-height:60px; }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .modal-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+
+  /* line items in invoice form */
+  .line-item-row{ display:grid; grid-template-columns:1fr 70px 90px 30px; gap:8px; margin-bottom:8px; align-items:center; }
+  .line-item-row input{ padding:7px 8px; font-size:13px; }
+  .line-remove{ background:none; border:none; color:var(--red); font-size:16px; cursor:pointer; }
+
+  /* ===== Filters ===== */
+  .filter-bar{ display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
+  .filter-bar select, .filter-bar input{
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:13px;
+    padding:7px 10px;
+    border:1px solid var(--card-line);
+    border-radius:5px;
+    background:#fff;
+  }
+
+  /* ===== Invoice ticket ===== */
+  .ticket{
+    background:#FCFAF3;
+    border:1px solid var(--ink);
+    border-radius:6px;
+    max-width:520px;
+    margin:0 auto;
+    padding:26px 26px 20px 26px;
+    position:relative;
+  }
+  .ticket-perf{
+    height:0;
+    border-bottom:2px dashed var(--card-line);
+    margin:18px -26px;
+    position:relative;
+  }
+  .ticket-head{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; }
+  .ticket-head .mark{ font-family:'Archivo Black',sans-serif; color:var(--rust); font-size:14px; letter-spacing:0.01em; max-width:230px; line-height:1.25; }
+  .ticket-head .num{ font-family:'IBM Plex Mono',monospace; font-size:13px; text-align:right; color:var(--ink-soft); white-space:nowrap; }
+  .ticket-sub{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:16px;}
+  .stamp{
+    position:absolute;
+    top:22px; right:26px;
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:0.08em;
+    border:3px solid var(--moss);
+    color:var(--moss);
+    padding:4px 10px;
+    border-radius:4px;
+    transform:rotate(8deg);
+    text-transform:uppercase;
+  }
+  .stamp.unpaid{ border-color:var(--red); color:var(--red); transform:rotate(-6deg); }
+  .ticket table{ margin:14px 0; }
+  .ticket thead th{ border-bottom:1px solid var(--ink); }
+  .ticket-total-row td{ font-family:'IBM Plex Mono',monospace; font-weight:600; border-top:2px solid var(--ink); border-bottom:none !important; padding-top:10px; }
+  .ticket-meta{ font-size:13px; color:var(--ink-soft); line-height:1.7; }
+  .ticket-actions{ display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
+
+  @media print{
+    body *{ visibility:hidden; }
+    #printArea, #printArea *{ visibility:visible; }
+    #printArea{ position:absolute; top:0; left:0; width:100%; }
+    .ticket-actions{ display:none; }
+  }
+
+  @media (max-width:640px){
+    main{ padding:18px; border-radius:0; }
+    .field-row{ grid-template-columns:1fr; }
+    header.brandbar{ flex-direction:column; align-items:flex-start; gap:8px; }
+    .stat-grid{ grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="brandbar">
+  <div class="brand">
+    <span class="mark">WEEKEND WARRIOR</span>
+    <span class="tagline">Jobs · Customers · Invoices · Expenses</span>
+  </div>
+  <div class="brand-right" id="todayDate"></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab-btn active" data-view="dashboard">Dashboard</button>
+  <button class="tab-btn" data-view="customers">Customers</button>
+  <button class="tab-btn" data-view="jobs">Jobs</button>
+  <button class="tab-btn" data-view="invoices">Invoices</button>
+  <button class="tab-btn" data-view="expenses">Expenses</button>
+</nav>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <section class="view active" id="view-dashboard">
+    <div class="stat-grid" id="statGrid"></div>
+    <div class="section-heading"><h2>Active jobs</h2></div>
+    <div id="dashJobs"></div>
+    <div class="section-heading" style="margin-top:26px;"><h2>Unpaid invoices</h2></div>
+    <div id="dashInvoices"></div>
+  </section>
+
+  <!-- CUSTOMERS -->
+  <section class="view" id="view-customers">
+    <div class="section-heading">
+      <h2>Customers</h2>
+      <button class="btn btn-primary" onclick="openCustomerForm()">+ Add customer</button>
+    </div>
+    <div id="customerList"></div>
+  </section>
+
+  <!-- JOBS -->
+  <section class="view" id="view-jobs">
+    <div class="section-heading">
+      <h2>Jobs</h2>
+      <button class="btn btn-primary" onclick="openJobForm()">+ Add job</button>
+    </div>
+    <div class="filter-bar">
+      <select id="jobStatusFilter" onchange="renderJobs()">
+        <option value="">All statuses</option>
+        <option value="quoted">Quoted</option>
+        <option value="scheduled">Scheduled</option>
+        <option value="progress">In progress</option>
+        <option value="completed">Completed</option>
+        <option value="invoiced">Invoiced</option>
+      </select>
+      <select id="jobCustomerFilter" onchange="renderJobs()">
+        <option value="">All customers</option>
+      </select>
+    </div>
+    <div id="jobList"></div>
+  </section>
+
+  <!-- INVOICES -->
+  <section class="view" id="view-invoices">
+    <div class="section-heading">
+      <h2>Invoices</h2>
+      <button class="btn btn-primary" onclick="openInvoiceForm()">+ New invoice</button>
+    </div>
+    <div class="filter-bar">
+      <select id="invoiceStatusFilter" onchange="renderInvoices()">
+        <option value="">All statuses</option>
+        <option value="unpaid">Unpaid</option>
+        <option value="paid">Paid</option>
+      </select>
+    </div>
+    <div id="invoiceList"></div>
+  </section>
+
+  <!-- EXPENSES -->
+  <section class="view" id="view-expenses">
+    <div class="section-heading">
+      <h2>Expenses</h2>
+      <button class="btn btn-primary" onclick="openExpenseForm()">+ Add expense</button>
+    </div>
+    <div class="filter-bar">
+      <select id="expenseCategoryFilter" onchange="renderExpenses()">
+        <option value="">All categories</option>
+      </select>
+    </div>
+    <div id="expenseTotalLine" style="margin-bottom:10px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-soft);"></div>
+    <div id="expenseList"></div>
+  </section>
+
+</main>
+
+<!-- MODAL OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<!-- INVOICE VIEW OVERLAY -->
+<div class="overlay" id="invoiceOverlay">
+  <div style="width:100%; max-width:560px;">
+    <div id="printArea"></div>
+    <div style="text-align:center; margin-top:14px;">
+      <button class="btn btn-ghost" onclick="closeInvoiceView()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ STATE ============ */
+let db = { customers: [], jobs: [], invoices: [], expenses: [], invoiceSeq: 1001 };
+let currentView = 'dashboard';
+const EXPENSE_CATEGORIES = ['Materials','Fuel & mileage','Tools & equipment','Subcontractor','Permits & fees','Insurance','Other'];
+const JOB_STATUSES = [
+  {v:'quoted', label:'Quoted', cls:'badge-quoted'},
+  {v:'scheduled', label:'Scheduled', cls:'badge-scheduled'},
+  {v:'progress', label:'In progress', cls:'badge-progress'},
+  {v:'completed', label:'Completed', cls:'badge-completed'},
+  {v:'invoiced', label:'Invoiced', cls:'badge-invoiced'}
+];
+
+function uid(prefix){ return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function money(n){ n = Number(n)||0; return '$' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtDate(d){ if(!d) return '—'; const dt = new Date(d+'T00:00:00'); return dt.toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'}); }
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ============ PERSISTENCE ============ */
+async function loadDB(){
+  try{
+    const raw = localStorage.getItem('ledger-db');
+    if(raw){
+      const parsed = JSON.parse(raw);
+      db = Object.assign(db, parsed);
+    }
+  }catch(e){
+    console.log('No existing data yet, starting fresh.');
+  }
+  renderAll();
+}
+let saveTimer = null;
+async function saveDB(){
+  try{
+    localStorage.setItem('ledger-db', JSON.stringify(db));
+  }catch(e){
+    console.error('Storage error', e);
+  }
+}
+function persist(){ saveDB(); }
+
+/* ============ NAV ============ */
+document.getElementById('tabs').addEventListener('click', e=>{
+  const btn = e.target.closest('.tab-btn');
+  if(!btn) return;
+  switchView(btn.dataset.view);
+});
+function switchView(name){
+  currentView = name;
+  document.querySelectorAll('.tab-btn').forEach(b=> b.classList.toggle('active', b.dataset.view===name));
+  document.querySelectorAll('.view').forEach(v=> v.classList.toggle('active', v.id === 'view-'+name));
+  renderAll();
+}
+
+function renderAll(){
+  renderDashboard();
+  renderCustomers();
+  populateCustomerFilterOptions();
+  renderJobs();
+  renderInvoices();
+  populateExpenseCategoryOptions();
+  renderExpenses();
+}
+
+/* ============ DASHBOARD ============ */
+function renderDashboard(){
+  const activeJobs = db.jobs.filter(j => j.status!=='invoiced');
+  const unpaidInvoices = db.invoices.filter(i => i.status==='unpaid');
+  const unpaidTotal = unpaidInvoices.reduce((s,i)=> s+invoiceTotal(i), 0);
+
+  const now = new Date();
+  const thisMonth = now.getMonth(), thisYear = now.getFullYear();
+  const monthExpenses = db.expenses.filter(e=>{
+    const d = new Date(e.date+'T00:00:00');
+    return d.getMonth()===thisMonth && d.getFullYear()===thisYear;
+  }).reduce((s,e)=> s+Number(e.amount||0), 0);
+
+  const monthRevenue = db.invoices.filter(i=>{
+    if(i.status!=='paid' || !i.paidDate) return false;
+    const d = new Date(i.paidDate+'T00:00:00');
+    return d.getMonth()===thisMonth && d.getFullYear()===thisYear;
+  }).reduce((s,i)=> s+invoiceTotal(i), 0);
+
+  document.getElementById('statGrid').innerHTML = `
+    <div class="stat-card ink"><div class="label">Active jobs</div><div class="value">${activeJobs.length}</div></div>
+    <div class="stat-card"><div class="label">Unpaid invoices</div><div class="value">${money(unpaidTotal)}</div></div>
+    <div class="stat-card tape"><div class="label">Expenses this month</div><div class="value">${money(monthExpenses)}</div></div>
+    <div class="stat-card moss"><div class="label">Revenue this month</div><div class="value">${money(monthRevenue)}</div></div>
+  `;
+
+  // active jobs list (top 6)
+  const dashJobsEl = document.getElementById('dashJobs');
+  if(activeJobs.length===0){
+    dashJobsEl.innerHTML = `<div class="empty-state"><div class="big">No active jobs</div>Add a job to start tracking it here.</div>`;
+  } else {
+    dashJobsEl.innerHTML = renderJobTable(activeJobs.slice().sort((a,b)=> (b.date||'').localeCompare(a.date||'')).slice(0,6));
+  }
+
+  const dashInvEl = document.getElementById('dashInvoices');
+  if(unpaidInvoices.length===0){
+    dashInvEl.innerHTML = `<div class="empty-state"><div class="big">Nothing outstanding</div>All invoices are paid up.</div>`;
+  } else {
+    dashInvEl.innerHTML = renderInvoiceTable(unpaidInvoices.slice().sort((a,b)=> (a.date||'').localeCompare(b.date||'')));
+  }
+}
+
+/* ============ CUSTOMERS ============ */
+function customerName(id){ const c = db.customers.find(c=>c.id===id); return c ? c.name : '—'; }
+
+function renderCustomers(){
+  const el = document.getElementById('customerList');
+  if(db.customers.length===0){
+    el.innerHTML = `<div class="empty-state"><div class="big">No customers yet</div>Add your first customer to start creating jobs.</div>`;
+    return;
+  }
+  let rows = db.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>{
+    const jobCount = db.jobs.filter(j=>j.customerId===c.id).length;
+    return `<tr>
+      <td><strong>${esc(c.name)}</strong>${c.address?`<div style="color:var(--ink-soft); font-size:12px;">${esc(c.address)}</div>`:''}</td>
+      <td>${esc(c.phone||'—')}</td>
+      <td>${esc(c.email||'—')}</td>
+      <td>${jobCount}</td>
+      <td class="row-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openCustomerForm('${c.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}')">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Jobs</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function openCustomerForm(id){
+  const c = id ? db.customers.find(x=>x.id===id) : null;
+  document.getElementById('modalBody').innerHTML = `
+    <h3>${c?'Edit customer':'Add customer'}</h3>
+    <div class="field"><label>Name</label><input id="f_name" value="${c?esc(c.name):''}" placeholder="Jane Miller"></div>
+    <div class="field-row">
+      <div class="field"><label>Phone</label><input id="f_phone" value="${c?esc(c.phone||''):''}" placeholder="(555) 123-4567"></div>
+      <div class="field"><label>Email</label><input id="f_email" value="${c?esc(c.email||''):''}" placeholder="jane@email.com"></div>
+    </div>
+    <div class="field"><label>Address</label><input id="f_address" value="${c?esc(c.address||''):''}" placeholder="123 Main St, Springfield"></div>
+    <div class="field"><label>Notes</label><textarea id="f_notes" placeholder="Gate code, preferences, etc.">${c?esc(c.notes||''):''}</textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer(${c?`'${c.id}'`:'null'})">Save customer</button>
+    </div>
+  `;
+  showModal();
+}
+function saveCustomer(id){
+  const name = document.getElementById('f_name').value.trim();
+  if(!name){ alert('Enter a customer name.'); return; }
+  const data = {
+    name,
+    phone: document.getElementById('f_phone').value.trim(),
+    email: document.getElementById('f_email').value.trim(),
+    address: document.getElementById('f_address').value.trim(),
+    notes: document.getElementById('f_notes').value.trim()
+  };
+  if(id){
+    Object.assign(db.customers.find(c=>c.id===id), data);
+  } else {
+    db.customers.push(Object.assign({id: uid('cust')}, data));
+  }
+  persist(); closeModal(); renderAll();
+}
+function deleteCustomer(id){
+  const jobCount = db.jobs.filter(j=>j.customerId===id).length;
+  const msg = jobCount>0 ? `This customer has ${jobCount} job(s) on file. Delete anyway? Jobs will remain but show "deleted customer".` : 'Delete this customer?';
+  if(!confirm(msg)) return;
+  db.customers = db.customers.filter(c=>c.id!==id);
+  persist(); renderAll();
+}
+
+/* ============ JOBS ============ */
+function statusMeta(v){ return JOB_STATUSES.find(s=>s.v===v) || JOB_STATUSES[0]; }
+
+function populateCustomerFilterOptions(){
+  const sel = document.getElementById('jobCustomerFilter');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">All customers</option>' + db.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  sel.value = current;
+}
+
+function renderJobTable(list){
+  let rows = list.map(j=>{
+    const sm = statusMeta(j.status);
+    return `<tr>
+      <td><strong>${esc(j.title)}</strong><div style="color:var(--ink-soft); font-size:12px;">${esc(customerName(j.customerId))}</div></td>
+      <td>${fmtDate(j.date)}</td>
+      <td><span class="badge ${sm.cls}">${sm.label}</span></td>
+      <td class="mono">${money(j.price)}</td>
+      <td class="row-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openJobForm('${j.id}')">Edit</button>
+        <button class="btn btn-sm" style="border-color:var(--rust); color:var(--rust-dark);" onclick="createInvoiceFromJob('${j.id}')">Invoice</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteJob('${j.id}')">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+  return `<table><thead><tr><th>Job</th><th>Date</th><th>Status</th><th>Price</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderJobs(){
+  const el = document.getElementById('jobList');
+  const statusFilter = document.getElementById('jobStatusFilter').value;
+  const customerFilter = document.getElementById('jobCustomerFilter').value;
+  let list = db.jobs.slice();
+  if(statusFilter) list = list.filter(j=>j.status===statusFilter);
+  if(customerFilter) list = list.filter(j=>j.customerId===customerFilter);
+  list.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  if(list.length===0){
+    el.innerHTML = `<div class="empty-state"><div class="big">No jobs match</div>Add a job or clear your filters.</div>`;
+    return;
+  }
+  el.innerHTML = renderJobTable(list);
+}
+
+function openJobForm(id){
+  const j = id ? db.jobs.find(x=>x.id===id) : null;
+  if(db.customers.length===0){
+    alert('Add a customer first before creating a job.');
+    return;
+  }
+  const custOptions = db.customers.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(c=>`<option value="${c.id}" ${j&&j.customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+  const statusOptions = JOB_STATUSES.map(s=>`<option value="${s.v}" ${j&&j.status===s.v?'selected':''}>${s.label}</option>`).join('');
+  document.getElementById('modalBody').innerHTML = `
+    <h3>${j?'Edit job':'Add job'}</h3>
+    <div class="field"><label>Job title</label><input id="f_title" value="${j?esc(j.title):''}" placeholder="Fix backyard fence"></div>
+    <div class="field"><label>Customer</label><select id="f_customer">${custOptions}</select></div>
+    <div class="field-row">
+      <div class="field"><label>Date</label><input type="date" id="f_date" value="${j?j.date:new Date().toISOString().slice(0,10)}"></div>
+      <div class="field"><label>Status</label><select id="f_status">${statusOptions}</select></div>
+    </div>
+    <div class="field"><label>Price ($)</label><input type="number" step="0.01" id="f_price" value="${j?j.price:''}" placeholder="450.00"></div>
+    <div class="field"><label>Description / notes</label><textarea id="f_desc" placeholder="What needs doing">${j?esc(j.description||''):''}</textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveJob(${j?`'${j.id}'`:'null'})">Save job</button>
+    </div>
+  `;
+  showModal();
+}
+function saveJob(id){
+  const title = document.getElementById('f_title').value.trim();
+  if(!title){ alert('Enter a job title.'); return; }
+  const data = {
+    title,
+    customerId: document.getElementById('f_customer').value,
+    date: document.getElementById('f_date').value,
+    status: document.getElementById('f_status').value,
+    price: Number(document.getElementById('f_price').value)||0,
+    description: document.getElementById('f_desc').value.trim()
+  };
+  if(id){
+    Object.assign(db.jobs.find(j=>j.id===id), data);
+  } else {
+    db.jobs.push(Object.assign({id: uid('job')}, data));
+  }
+  persist(); closeModal(); renderAll();
+}
+function deleteJob(id){
+  if(!confirm('Delete this job? This will not delete any invoices already created from it.')) return;
+  db.jobs = db.jobs.filter(j=>j.id!==id);
+  persist(); renderAll();
+}
+
+/* ============ INVOICES ============ */
+function invoiceTotal(inv){
+  const sub = (inv.items||[]).reduce((s,it)=> s + (Number(it.qty)||0)*(Number(it.rate)||0), 0);
+  return sub + (Number(inv.tax)||0);
+}
+function invoiceSubtotal(inv){
+  return (inv.items||[]).reduce((s,it)=> s + (Number(it.qty)||0)*(Number(it.rate)||0), 0);
+}
+
+function renderInvoiceTable(list){
+  let rows = list.map(inv=>{
+    return `<tr>
+      <td class="mono">#${inv.number}</td>
+      <td>${esc(customerName(inv.customerId))}</td>
+      <td>${fmtDate(inv.date)}</td>
+      <td class="mono">${money(invoiceTotal(inv))}</td>
+      <td><span class="badge ${inv.status==='paid'?'badge-paid':'badge-unpaid'}">${inv.status}</span></td>
+      <td class="row-actions">
+        <button class="btn btn-ghost btn-sm" onclick="viewInvoice('${inv.id}')">View</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteInvoice('${inv.id}')">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+  return `<table><thead><tr><th>No.</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderInvoices(){
+  const el = document.getElementById('invoiceList');
+  const statusFilter = document.getElementById('invoiceStatusFilter').value;
+  let list = db.invoices.slice();
+  if(statusFilter) list = list.filter(i=>i.status===statusFilter);
+  list.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  if(list.length===0){
+    el.innerHTML = `<div class="empty-state"><div class="big">No invoices yet</div>Create one from a job, or start a blank invoice.</div>`;
+    return;
+  }
+  el.innerHTML = renderInvoiceTable(list);
+}
+
+function createInvoiceFromJob(jobId){
+  const j = db.jobs.find(x=>x.id===jobId);
+  if(!j) return;
+  openInvoiceForm(null, j);
+}
+
+function openInvoiceForm(id, prefillJob){
+  if(db.customers.length===0){
+    alert('Add a customer first before creating an invoice.');
+    return;
+  }
+  const inv = id ? db.invoices.find(x=>x.id===id) : null;
+  const custOptions = db.customers.slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(c=>`<option value="${c.id}" ${(inv&&inv.customerId===c.id)||(prefillJob&&prefillJob.customerId===c.id)?'selected':''}>${esc(c.name)}</option>`).join('');
+
+  let items = inv ? inv.items : (prefillJob ? [{desc: prefillJob.title, qty:1, rate: prefillJob.price}] : [{desc:'', qty:1, rate:0}]);
+
+  document.getElementById('modalBody').innerHTML = `
+    <h3>${inv?'Edit invoice':'New invoice'}</h3>
+    <div class="field-row">
+      <div class="field"><label>Customer</label><select id="f_customer">${custOptions}</select></div>
+      <div class="field"><label>Date</label><input type="date" id="f_date" value="${inv?inv.date:new Date().toISOString().slice(0,10)}"></div>
+    </div>
+    <div class="field">
+      <label>Line items</label>
+      <div id="lineItems"></div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="addLineItemRow()">+ Add line</button>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Tax / fees ($)</label><input type="number" step="0.01" id="f_tax" value="${inv?inv.tax||0:0}"></div>
+      <div class="field"><label>Status</label><select id="f_status">
+        <option value="unpaid" ${inv&&inv.status==='unpaid'?'selected':''}>Unpaid</option>
+        <option value="paid" ${inv&&inv.status==='paid'?'selected':''}>Paid</option>
+      </select></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="f_notes" placeholder="Payment terms, thank you note, etc.">${inv?esc(inv.notes||''):''}</textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveInvoice(${inv?`'${inv.id}'`:'null'}, ${prefillJob?`'${prefillJob.id}'`:'null'})">Save invoice</button>
+    </div>
+  `;
+  window._lineItems = items.map(it=> Object.assign({rowId: uid('li')}, it));
+  renderLineItemRows();
+  showModal();
+}
+
+function renderLineItemRows(){
+  const el = document.getElementById('lineItems');
+  el.innerHTML = window._lineItems.map(it=>`
+    <div class="line-item-row" data-row="${it.rowId}">
+      <input placeholder="Description" value="${esc(it.desc||'')}" oninput="updateLineItem('${it.rowId}','desc',this.value)">
+      <input type="number" step="1" placeholder="Qty" value="${it.qty!=null?it.qty:1}" oninput="updateLineItem('${it.rowId}','qty',this.value)">
+      <input type="number" step="0.01" placeholder="Rate" value="${it.rate!=null?it.rate:''}" oninput="updateLineItem('${it.rowId}','rate',this.value)">
+      <button type="button" class="line-remove" onclick="removeLineItem('${it.rowId}')" aria-label="Remove line">×</button>
+    </div>`).join('');
+}
+function addLineItemRow(){ window._lineItems.push({rowId: uid('li'), desc:'', qty:1, rate:0}); renderLineItemRows(); }
+function updateLineItem(rowId, field, value){
+  const row = window._lineItems.find(r=>r.rowId===rowId);
+  if(!row) return;
+  row[field] = (field==='qty'||field==='rate') ? Number(value) : value;
+}
+function removeLineItem(rowId){
+  window._lineItems = window._lineItems.filter(r=>r.rowId!==rowId);
+  renderLineItemRows();
+}
+
+function saveInvoice(id, jobId){
+  const items = window._lineItems.filter(it=> (it.desc && it.desc.trim()) || Number(it.rate)>0).map(it=>({desc: it.desc||'', qty: Number(it.qty)||0, rate: Number(it.rate)||0}));
+  if(items.length===0){ alert('Add at least one line item.'); return; }
+  const data = {
+    customerId: document.getElementById('f_customer').value,
+    date: document.getElementById('f_date').value,
+    items,
+    tax: Number(document.getElementById('f_tax').value)||0,
+    status: document.getElementById('f_status').value,
+    notes: document.getElementById('f_notes').value.trim(),
+    jobId: jobId || (id ? (db.invoices.find(i=>i.id===id)||{}).jobId : null) || null
+  };
+  if(data.status==='paid'){ data.paidDate = data.paidDate || new Date().toISOString().slice(0,10); }
+  if(id){
+    Object.assign(db.invoices.find(i=>i.id===id), data);
+  } else {
+    const number = db.invoiceSeq++;
+    db.invoices.push(Object.assign({id: uid('inv'), number}, data));
+    if(jobId){
+      const j = db.jobs.find(x=>x.id===jobId);
+      if(j) j.status = 'invoiced';
+    }
+  }
+  persist(); closeModal(); renderAll();
+}
+function deleteInvoice(id){
+  if(!confirm('Delete this invoice?')) return;
+  db.invoices = db.invoices.filter(i=>i.id!==id);
+  persist(); renderAll();
+}
+function toggleInvoicePaid(id){
+  const inv = db.invoices.find(i=>i.id===id);
+  if(!inv) return;
+  inv.status = inv.status==='paid' ? 'unpaid' : 'paid';
+  if(inv.status==='paid') inv.paidDate = new Date().toISOString().slice(0,10);
+  persist(); renderAll(); viewInvoice(id);
+}
+
+function viewInvoice(id){
+  const inv = db.invoices.find(i=>i.id===id);
+  if(!inv) return;
+  const cust = db.customers.find(c=>c.id===inv.customerId);
+  const rows = inv.items.map(it=>`
+    <tr><td>${esc(it.desc)}</td><td class="mono" style="text-align:center;">${it.qty}</td><td class="mono" style="text-align:right;">${money(it.rate)}</td><td class="mono" style="text-align:right;">${money(it.qty*it.rate)}</td></tr>
+  `).join('');
+  document.getElementById('printArea').innerHTML = `
+    <div class="ticket">
+      <span class="stamp ${inv.status==='paid'?'':'unpaid'}">${inv.status}</span>
+      <div class="ticket-head">
+        <div class="mark">WEEKEND WARRIOR</div>
+        <div class="num">Invoice #${inv.number}<br>${fmtDate(inv.date)}</div>
+      </div>
+      <div class="ticket-sub">Work order &amp; invoice</div>
+      <div class="ticket-meta">
+        <strong>${esc(cust?cust.name:'—')}</strong><br>
+        ${cust&&cust.address? esc(cust.address)+'<br>':''}
+        ${cust&&cust.phone? esc(cust.phone)+'<br>':''}
+        ${cust&&cust.email? esc(cust.email):''}
+      </div>
+      <div class="ticket-perf"></div>
+      <table>
+        <thead><tr><th>Description</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Amount</th></tr></thead>
+        <tbody>
+          ${rows}
+          <tr><td colspan="3" style="text-align:right; color:var(--ink-soft);">Subtotal</td><td class="mono" style="text-align:right;">${money(invoiceSubtotal(inv))}</td></tr>
+          ${inv.tax? `<tr><td colspan="3" style="text-align:right; color:var(--ink-soft);">Tax / fees</td><td class="mono" style="text-align:right;">${money(inv.tax)}</td></tr>` : ''}
+          <tr class="ticket-total-row"><td colspan="3" style="text-align:right;">Total</td><td style="text-align:right;">${money(invoiceTotal(inv))}</td></tr>
+        </tbody>
+      </table>
+      ${inv.notes? `<div class="ticket-meta" style="margin-top:8px; border-top:1px solid var(--card-line); padding-top:10px;">${esc(inv.notes)}</div>` : ''}
+      <div class="ticket-actions">
+        <button class="btn btn-primary btn-sm" onclick="toggleInvoicePaid('${inv.id}')">Mark as ${inv.status==='paid'?'unpaid':'paid'}</button>
+        <button class="btn btn-sm" onclick="openInvoiceForm('${inv.id}')">Edit</button>
+        <button class="btn btn-sm" onclick="window.print()">Print</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('invoiceOverlay').classList.add('active');
+}
+function closeInvoiceView(){ document.getElementById('invoiceOverlay').classList.remove('active'); }
+
+/* ============ EXPENSES ============ */
+function populateExpenseCategoryOptions(){
+  const sel = document.getElementById('expenseCategoryFilter');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">All categories</option>' + EXPENSE_CATEGORIES.map(c=>`<option value="${c}">${c}</option>`).join('');
+  sel.value = current;
+}
+
+function renderExpenses(){
+  const el = document.getElementById('expenseList');
+  const catFilter = document.getElementById('expenseCategoryFilter').value;
+  let list = db.expenses.slice();
+  if(catFilter) list = list.filter(e=>e.category===catFilter);
+  list.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+
+  const total = list.reduce((s,e)=> s+Number(e.amount||0), 0);
+  document.getElementById('expenseTotalLine').textContent = `${list.length} expense${list.length===1?'':'s'} · total ${money(total)}`;
+
+  if(list.length===0){
+    el.innerHTML = `<div class="empty-state"><div class="big">No expenses logged</div>Track materials, fuel, tools, and other job costs here.</div>`;
+    return;
+  }
+  let rows = list.map(e=>{
+    const job = db.jobs.find(j=>j.id===e.jobId);
+    return `<tr>
+      <td>${fmtDate(e.date)}</td>
+      <td>${esc(e.category)}</td>
+      <td>${esc(e.description||'—')}${job?`<div style="color:var(--ink-soft); font-size:12px;">Job: ${esc(job.title)}</div>`:''}</td>
+      <td class="mono">${money(e.amount)}</td>
+      <td class="row-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openExpenseForm('${e.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteExpense('${e.id}')">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function openExpenseForm(id){
+  const e = id ? db.expenses.find(x=>x.id===id) : null;
+  const catOptions = EXPENSE_CATEGORIES.map(c=>`<option value="${c}" ${e&&e.category===c?'selected':''}>${c}</option>`).join('');
+  const jobOptions = '<option value="">No linked job</option>' + db.jobs.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(j=>`<option value="${j.id}" ${e&&e.jobId===j.id?'selected':''}>${esc(j.title)} — ${esc(customerName(j.customerId))}</option>`).join('');
+  document.getElementById('modalBody').innerHTML = `
+    <h3>${e?'Edit expense':'Add expense'}</h3>
+    <div class="field-row">
+      <div class="field"><label>Date</label><input type="date" id="f_date" value="${e?e.date:new Date().toISOString().slice(0,10)}"></div>
+      <div class="field"><label>Amount ($)</label><input type="number" step="0.01" id="f_amount" value="${e?e.amount:''}" placeholder="45.00"></div>
+    </div>
+    <div class="field"><label>Category</label><select id="f_category">${catOptions}</select></div>
+    <div class="field"><label>Description</label><input id="f_desc" value="${e?esc(e.description||''):''}" placeholder="Lumber from hardware store"></div>
+    <div class="field"><label>Link to job (optional)</label><select id="f_job">${jobOptions}</select></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveExpense(${e?`'${e.id}'`:'null'})">Save expense</button>
+    </div>
+  `;
+  showModal();
+}
+function saveExpense(id){
+  const amount = Number(document.getElementById('f_amount').value);
+  if(!amount || amount<=0){ alert('Enter an amount greater than 0.'); return; }
+  const data = {
+    date: document.getElementById('f_date').value,
+    amount,
+    category: document.getElementById('f_category').value,
+    description: document.getElementById('f_desc').value.trim(),
+    jobId: document.getElementById('f_job').value || null
+  };
+  if(id){
+    Object.assign(db.expenses.find(x=>x.id===id), data);
+  } else {
+    db.expenses.push(Object.assign({id: uid('exp')}, data));
+  }
+  persist(); closeModal(); renderAll();
+}
+function deleteExpense(id){
+  if(!confirm('Delete this expense?')) return;
+  db.expenses = db.expenses.filter(e=>e.id!==id);
+  persist(); renderAll();
+}
+
+/* ============ MODAL HELPERS ============ */
+function showModal(){ document.getElementById('overlay').classList.add('active'); }
+function closeModal(){ document.getElementById('overlay').classList.remove('active'); }
+document.getElementById('overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closeModal(); });
+document.getElementById('invoiceOverlay').addEventListener('click', e=>{ if(e.target.id==='invoiceOverlay') closeInvoiceView(); });
+
+/* ============ INIT ============ */
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+loadDB();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(err=> console.log('Service worker registration failed:', err));
+  });
+}
+</script>
+</body>
+</html>
